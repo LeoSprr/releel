@@ -1,0 +1,9 @@
+{
+  "name": "volt-cache",
+  "version": "1.4.2",
+  "description": "Sub-millisecond local disk cache for Node.js CLIs and build tools.",
+  "license": "MIT",
+  "bin": {
+    "volt-cache": "./bin/volt.js"
+  }
+}

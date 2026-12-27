@@ -1,0 +1,85 @@
+name: "releel — Release Launch Film"
+description: "Deterministically render a 15-20s launch film (MP4 & optional GIF) from your repo and attach it to a GitHub Release."
+branding:
+  icon: "film"
+  color: "indigo"
+
+inputs:
+  target:
+    description: "Repository path or owner/repo slug"
+    required: false
+    default: "."
+  theme:
+    description: "Visual theme: dark, light, or terminal"
+    required: false
+    default: "dark"
+  duration:
+    description: "Film duration in seconds (15 or 20)"
+    required: false
+    default: "15"
+  vertical:
+    description: "Render 9:16 vertical video (true/false)"
+    required: false
+    default: "false"
+  gif:
+    description: "Also render an optimized README GIF (true/false)"
+    required: false
+    default: "false"
+  out:
+    description: "Output directory"
+    required: false
+    default: "./releel-out"
+  attach-to-release:
+    description: "Automatically upload rendered assets to the triggering GitHub Release"
+    required: false
+    default: "true"
+
+outputs:
+  mp4-path:
+    description: "Path to the rendered MP4 file"
+    value: ${{ steps.render.outputs.mp4_path }}
+  gif-path:
+    description: "Path to the rendered GIF file (if enabled)"
+    value: ${{ steps.render.outputs.gif_path }}
+
+runs:
+  using: "composite"
+  steps:
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: "20"
+
+    - name: Ensure ffmpeg is installed
+      shell: bash
+      run: |
+        if ! command -v ffmpeg >/dev/null 2>&1; then
+          sudo apt-get update && sudo apt-get install -y ffmpeg
+        fi
+
+    - name: Render launch film with releel
+      id: render
+      shell: bash
+      run: |
+        ARGS=("${{ inputs.target }}" "--theme" "${{ inputs.theme }}" "--duration" "${{ inputs.duration }}" "--out" "${{ inputs.out }}")
+        if [ "${{ inputs.vertical }}" = "true" ]; then ARGS+=("--vertical"); fi
+        if [ "${{ inputs.gif }}" = "true" ]; then ARGS+=("--gif"); fi
+        npx --yes releel "${ARGS[@]}"
+        MP4=$(find "${{ inputs.out }}" -maxdepth 1 -name '*.mp4' | head -n 1)
+        GIF=$(find "${{ inputs.out }}" -maxdepth 1 -name '*.gif' | head -n 1 || true)
+        echo "mp4_path=$MP4" >> "$GITHUB_OUTPUT"
+        echo "gif_path=$GIF" >> "$GITHUB_OUTPUT"
+
+    - name: Attach launch film to GitHub Release
+      if: inputs.attach-to-release == 'true' && github.event_name == 'release'
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        TAG="${{ github.event.release.tag_name }}"
+        if [ -n "${{ steps.render.outputs.mp4_path }}" ]; then
+          gh release upload "$TAG" "${{ steps.render.outputs.mp4_path }}" --clobber
+        fi
+        if [ -n "${{ steps.render.outputs.gif_path }}" ]; then
+          gh release upload "$TAG" "${{ steps.render.outputs.gif_path }}" --clobber
+        fi

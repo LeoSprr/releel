@@ -1,0 +1,60 @@
+{
+  "name": "releel",
+  "version": "0.1.0",
+  "description": "Turn any Git repository into a crisp 15-20s launch film (MP4 & GIF) in one command — zero LLM, zero API key, 100% deterministic.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Leo Sparr",
+  "bin": {
+    "releel": "./dist/cli.js"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    }
+  },
+  "files": [
+    "dist",
+    "action.yml",
+    "LICENSE",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "keywords": [
+    "launch-video",
+    "cli",
+    "ffmpeg",
+    "github-action",
+    "motion-design",
+    "mp4",
+    "gif",
+    "deterministic",
+    "readme",
+    "release"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "build:test": "tsc -p tsconfig.test.json",
+    "test": "npm run build && npm run build:test && node --test dist-test/test/*.test.js",
+    "clean": "rm -rf dist dist-test releel-out"
+  },
+  "dependencies": {
+    "commander": "^13.1.0",
+    "marked": "^15.0.0",
+    "puppeteer-core": "^24.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.7.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/LeoSprr/releel.git"
+  },
+  "homepage": "https://github.com/LeoSprr/releel#readme"
+}
