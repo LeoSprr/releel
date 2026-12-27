@@ -6,7 +6,9 @@
 
 Turn any Git repository into a crisp 15-second launch film (MP4 & GIF) in one command — zero LLM, zero API key, 100% deterministic.
 
-![releel launch film demo](assets/demo.gif)
+![releel showreel — real launch films generated from honojs/hono, astral-sh/uv, and LeoSprr/releel](assets/demo.gif)
+
+*Showreel above: 100% real clips generated deterministically with `npx releel honojs/hono`, `npx releel astral-sh/uv --theme terminal`, and `npx releel LeoSprr/releel --theme light` — zero LLM, zero API key.*
 
 ## Quick Start
 
@@ -97,14 +99,17 @@ jobs:
 | **Custom bespoke art direction** | Editable JSON storyboard + 3 themes | Unlimited agent-directed scenes |
 | **Best for** | Instant release videos, README GIFs, CI automation | One-off bespoke creative launch campaigns |
 
-## Measured Benchmark
+## Real Example Commands & Measured Benchmarks
 
-Measured running `releel` on itself (Linux, Node 24, headless Chrome + system `ffmpeg`, 30 fps, H.264 `yuv420p` + AAC audio):
+Measured on Linux (Node 24, headless Chrome + system `ffmpeg`, 30 fps, H.264 `yuv420p` + AAC audio):
 
-| Command | Resolution | Frames | Measured Time | Output Size |
+| Command | Theme & Format | Frames | Measured Time | Output |
 |---|---|---:|---:|---:|
-| `npx releel . --gif` | `1920×1080` (16:9, 15s) | 450 | **40.25s** | 3.82 MB MP4 · 1.65 MB GIF |
-| `npx releel . --vertical` | `1080×1920` (9:16, 15s) | 450 | **39.58s** | 3.51 MB MP4 |
+| `npx releel honojs/hono` | `dark` · 16:9 (15s) | 450 | **40.04s** | 3.9 MB MP4 |
+| `npx releel astral-sh/uv --theme terminal` | `terminal` · 16:9 (15s) | 450 | **39.74s** | 3.9 MB MP4 |
+| `npx releel . --theme light` | `light` · 16:9 (15s) | 450 | **39.57s** | 3.8 MB MP4 |
+| `npx releel honojs/hono --vertical` | `dark` · 9:16 (15s) | 450 | **39.94s** | 3.6 MB MP4 |
+| `npx releel astral-sh/uv --vertical --theme terminal` | `terminal` · 9:16 (15s) | 450 | **39.81s** | 3.6 MB MP4 |
 
 ## System Requirements
 

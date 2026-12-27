@@ -166,7 +166,7 @@ export async function extractRepoInfo(
     detectedFiles,
     screenshotDataUrl,
     screenshotCaption: readme.screenshotAlt || undefined,
-    stars: ghMeta.stars,
+    stars: ghMeta.stars && ghMeta.stars > 0 ? ghMeta.stars : undefined,
     commits: gitInfo.commits,
     latestTag: gitInfo.latestTag
   };
@@ -202,10 +202,19 @@ async function extractFromGitHub(ownerRepo: string): Promise<RepoInfo> {
   }
   detectedFiles.push("GitHub metadata");
 
-  const readme = parseReadme(readmeRaw || "");
+  let resolvedReadme = readmeRaw || "";
+  if (resolvedReadme.trim().split("\n").length === 1 && resolvedReadme.trim().endsWith(".md")) {
+    const targetPath = resolvedReadme.trim().replace(/^\//, "");
+    const linked = await fetchGitHubRawFile(ownerRepo, branch, targetPath);
+    if (linked) resolvedReadme = linked;
+  }
+
+  const readme = parseReadme(resolvedReadme);
   const repoShortName = ownerRepo.split("/")[1] || ownerRepo;
-  const name = manifest.name || readme.title || ghMeta.name || repoShortName;
-  const version = manifest.version ? `v${manifest.version.replace(/^v/, "")}` : undefined;
+  const cleanManifestName = manifest.name && !/monorepo/i.test(manifest.name) ? manifest.name : undefined;
+  const name = cleanManifestName || readme.title || ghMeta.name || repoShortName;
+  const cleanVersion = manifest.version && manifest.version !== "0.0.0" ? manifest.version : undefined;
+  const version = cleanVersion ? `v${cleanVersion.replace(/^v/, "")}` : undefined;
   const license = manifest.license || ghMeta.license;
   const tagline =
     ghMeta.description ||

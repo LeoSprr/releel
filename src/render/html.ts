@@ -714,6 +714,12 @@ export function buildRendererHtml(storyboard: Storyboard): string {
     color: var(--text);
     font-weight: 500;
   }
+  .meta-pill-stars {
+    border-color: rgba(251, 191, 36, 0.45);
+    background: rgba(251, 191, 36, 0.12);
+    color: #FDE68A;
+    font-weight: 700;
+  }
   .meta-pill-repo {
     border-color: var(--out-panel-border);
     background: var(--pill-bg);

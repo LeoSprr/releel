@@ -74,12 +74,23 @@ function buildTransformStrip(repo: RepoInfo, inputItems: IoInputItem[], outputIt
     .slice(0, 2)
     .map((i) => i.label)
     .join(" + ");
-  const badges = outputItems
-    .slice(0, 3)
-    .map((o) => o.badge || o.title)
-    .filter(Boolean);
-  const right = badges.length > 0 ? badges.join(" · ") : repo.installCommand;
-  return { left, right };
+  const genericTags = new Set(["INSTANT", "INCLUDED", "OPEN SOURCE"]);
+  const uniqueBadges = [...new Set(outputItems.map((o) => o.badge).filter((b): b is string => typeof b === "string" && b.length > 0 && !genericTags.has(b)))].slice(0, 3);
+  if (uniqueBadges.length >= 2) {
+    return { left, right: uniqueBadges.join(" · ") };
+  }
+  const shortTitles = outputItems
+    .map((o) => o.title)
+    .filter((t) => t.length <= 22)
+    .slice(0, 3);
+  if (shortTitles.length >= 2) {
+    return { left, right: shortTitles.join(" · ") };
+  }
+  const parts: string[] = [];
+  if (repo.stars && repo.stars > 0) parts.push(`★ ${repo.stars.toLocaleString("en-US")}`);
+  parts.push(repo.installCommand);
+  if (repo.license) parts.push(repo.license);
+  return { left, right: parts.join(" · ") };
 }
 
 function buildDefaultOutputLines(repo: RepoInfo): string[] | undefined {
@@ -228,7 +239,7 @@ export function buildStoryboard(
       stars: repo.stars,
       license: repo.license,
       version: repo.version,
-      closingLine: "One command. Same crisp film every release."
+      closingLine: repo.name === "releel" ? "One command. Same crisp film every release." : repo.tagline
     },
     weights.outro,
     true

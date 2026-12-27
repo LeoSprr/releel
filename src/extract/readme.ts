@@ -34,6 +34,11 @@ function isBadgeUrl(url: string): boolean {
     lower.includes("codecov.io") ||
     lower.includes("travis-ci") ||
     lower.includes("circleci") ||
+    lower.includes("star-history") ||
+    lower.includes("sponsor") ||
+    lower.includes("logo") ||
+    lower.includes("icon") ||
+    lower.includes("avatar") ||
     (lower.includes("github.com") && lower.includes("/workflows/")) ||
     lower.endsWith(".svg") ||
     lower.endsWith(".gif")
@@ -61,11 +66,17 @@ export function inferFeatureTag(title: string, detail = ""): string {
   return "INCLUDED";
 }
 
+function cleanDetail(text: string): string {
+  return stripInlineMarkdown(text)
+    .replace(/^[\p{Emoji_Presentation}\p{Extended_Pictographic}\uFE0F\s]*[-–—:]\s*/u, "")
+    .trim();
+}
+
 function parseFeatureText(raw: string): FeatureItem | null {
   const boldMatch = raw.trim().match(/^\*\*([^*]{2,64})\*\*\s*(?:[:—–-]\s*|\s+)(.+)$/);
   if (boldMatch) {
     const title = stripInlineMarkdown(boldMatch[1]).replace(/[:—–-]\s*$/, "").trim();
-    const detail = truncate(stripInlineMarkdown(boldMatch[2]), 76);
+    const detail = truncate(cleanDetail(boldMatch[2]), 84);
     if (title) return { title, detail: detail || undefined, tag: inferFeatureTag(title, detail) };
   }
 
@@ -208,7 +219,8 @@ export function parseReadme(markdown: string): ParsedReadme {
       if (looksLikeFeatures || result.features.length === 0) {
         for (const item of list.items) {
           if (result.features.length >= 4) break;
-          const firstLine = item.text.split("\n")[0] ?? item.text;
+          const firstPara = (item.text.split(/\n\s*\n/)[0] ?? item.text).replace(/\n\s*[-*]\s.*$/s, "").replace(/\s+/g, " ").trim();
+          const firstLine = firstPara;
           const parsed = parseFeatureText(firstLine);
           if (parsed) result.features.push(parsed);
         }
